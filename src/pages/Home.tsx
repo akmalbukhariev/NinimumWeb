@@ -24,20 +24,32 @@ function Hero() {
   const [drag, setDrag] = useState(0);
   const start = useRef<{ x: number; moved: boolean } | null>(null);
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => { shop.banners().then((r) => setBanners(r.ok ? (r.data ?? []).filter((b) => b.image_url) : [])); }, []);
+  useEffect(() => { shop.banners().then((r) => setBanners(r.ok ? (r.data ?? []).filter((b) => b.image_url || b.banner_image) : [])); }, []);
   const n = banners?.length ?? 0;
 
   useEffect(() => {
     if (n < 2 || paused || drag) return;
-    const id = window.setTimeout(() => { setAnimate(true); setPos((p) => p + 1); }, INTERVAL);
+    const id = window.setTimeout(() => { setAnimate(true); setPos((p) => clamp(p) + 1); }, INTERVAL);
     return () => window.clearTimeout(id);
   }, [n, pos, paused, drag]);
 
-  // After sliding onto the copy of the first slide, jump back to the real one without animation.
-  const onEnd = () => {
-    if (pos === n) { setAnimate(false); setPos(0); }
-    if (pos < 0) { setAnimate(false); setPos(n - 1); }
-  };
+  // Positions run 0..n-1; n is the copy of the first slide (after the last), -1 the copy of the last (before the first).
+  // Anything outside -1..n would show an empty (white) slot, so it is pulled back first.
+  const clamp = (p: number) => (n < 2 ? 0 : p >= n ? 0 : p < 0 ? n - 1 : p);
+  // After sliding onto a copy, jump to the real slide without animation once the 0.7 s slide is over.
+  // A timer, not transitionend: that event also comes from the pictures inside and is skipped in background tabs.
+  useEffect(() => {
+    if (n < 2 || (pos !== n && pos !== -1)) return;
+    const id = window.setTimeout(() => { setAnimate(false); setPos(pos === n ? 0 : n - 1); }, 750);
+    return () => window.clearTimeout(id);
+  }, [pos, n]);
+  // Coming back to the tab: never stay on a copy or outside the strip.
+  useEffect(() => {
+    const fix = () => { if (document.visibilityState === 'visible') setPos((p) => { const c = clamp(p); if (c !== p) setAnimate(false); return c; }); };
+    document.addEventListener('visibilitychange', fix);
+    return () => document.removeEventListener('visibilitychange', fix);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [n]);
   useEffect(() => { if (!animate) { const id = requestAnimationFrame(() => requestAnimationFrame(() => setAnimate(true))); return () => cancelAnimationFrame(id); } }, [animate]);
 
   if (banners === null) return <div className="hero skeleton" />;
@@ -51,13 +63,14 @@ function Hero() {
       </div>
     );
   }
-  const go = (d: number) => { setAnimate(true); setPos((p) => (p >= n ? 0 : p) + d); };
+  const go = (d: number) => { setAnimate(true); setPos((p) => clamp(p) + d); };
   const index = ((pos % n) + n) % n;
   const width = box.current?.clientWidth || 1;
   const slides = n > 1 ? [banners[n - 1], ...banners, banners[0]] : banners;
   const offset = n > 1 ? pos + 1 : 0;
 
-  const down = (e: React.PointerEvent) => { if (n < 2) return; start.current = { x: e.clientX, moved: false }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); };
+  // No pointer capture: it would move the click off the banner link, so the banner could not be opened.
+  const down = (e: React.PointerEvent) => { if (n < 2 || e.button !== 0) return; start.current = { x: e.clientX, moved: false }; };
   const move = (e: React.PointerEvent) => {
     if (!start.current) return;
     const dx = e.clientX - start.current.x;
@@ -74,19 +87,20 @@ function Hero() {
 
   return (
     <div
-      className={`hero${paused ? ' paused' : ''}`} ref={box}
+      className={`hero${paused ? ' paused' : ''}${banners.some((b) => b.banner_image) ? ' with-art' : ''}`} ref={box}
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => { setPaused(false); up(); }}
       onClickCapture={(e) => { if (start.current?.moved) { e.preventDefault(); e.stopPropagation(); } }}
     >
       <div
         className={`track${!animate || drag ? ' dragging' : ''}`}
         style={{ transform: `translateX(calc(${-offset * 100}% + ${drag}px))` }}
-        onTransitionEnd={onEnd}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       >
         {slides.map((b, k) => {
           const on = k === offset;
-          const body = (
+          const body = b.banner_image ? (
+            <img className="art" src={b.banner_image} alt={b.name ?? ''} draggable={false} />
+          ) : (
             <>
               <div className="text">
                 <h2>{b.short_description || b.name}</h2>
@@ -97,9 +111,9 @@ function Hero() {
             </>
           );
           return b.product_id ? (
-            <Link key={k} to={`/product/${b.product_id}`} className={`slide${on ? ' on' : ''}`} draggable={false} tabIndex={on ? 0 : -1}>{body}</Link>
+            <Link key={k} to={`/product/${b.product_id}`} className={`slide${b.banner_image ? ' has-art' : ''}${on ? ' on' : ''}`} draggable={false} tabIndex={on ? 0 : -1} aria-label={b.name ?? ''}>{body}</Link>
           ) : (
-            <div key={k} className={`slide${on ? ' on' : ''}`}>{body}</div>
+            <div key={k} className={`slide${b.banner_image ? ' has-art' : ''}${on ? ' on' : ''}`}>{body}</div>
           );
         })}
       </div>

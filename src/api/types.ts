@@ -53,6 +53,8 @@ export interface Banner {
   price?: number;
   subscription_price?: number;
   image_url?: string;
+  /** Designed banner picture uploaded in the web admin (shown full width, like Coupang). */
+  banner_image?: string | null;
 }
 
 export interface Review {
