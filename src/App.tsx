@@ -38,8 +38,9 @@ export default function App() {
   return (
     <LangProvider>
       <SessionProvider>
-        <ToastProvider>
-          <BrowserRouter>
+        {/* The router wraps the toast box: the "added to cart" toast has a link, and a link outside the router crashed the page (white screen). */}
+        <BrowserRouter>
+          <ToastProvider>
             <ScrollToTop />
             <SessionNotice />
             <Header />
@@ -65,8 +66,8 @@ export default function App() {
             </main>
             <Footer />
             <BottomNav />
-          </BrowserRouter>
-        </ToastProvider>
+          </ToastProvider>
+        </BrowserRouter>
       </SessionProvider>
     </LangProvider>
   );

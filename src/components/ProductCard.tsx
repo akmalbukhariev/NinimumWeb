@@ -1,3 +1,4 @@
+import { baseName } from './variants';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { shop } from '../api/shop';
@@ -76,7 +77,7 @@ export function ProductCard({ product, onUnliked }: { product: Product; onUnlike
       </div>
       <div className="price">{money(price, t)}</div>
       {tariff > 0 && tariff < price && <span className="tariff">{money(tariff, t)} · {t('withTariff').toLowerCase()}</span>}
-      <Link to={`/product/${product.id}`} className="name" title={product.name}>{product.name}</Link>
+      <Link to={`/product/${product.id}`} className="name" title={baseName(product)}>{baseName(product)}</Link>
       <div className="rating">
         {(product.review_count ?? 0) > 0 && <><Star /><b>{(product.average_rating ?? 0).toFixed(1)}</b> ({t('reviewsCount', product.review_count ?? 0)})</>}
       </div>

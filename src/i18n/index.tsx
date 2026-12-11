@@ -38,6 +38,8 @@ const WEB: Record<string, [string, string, string]> = {
   withoutTariff: ['Tarifsiz', 'Без тарифа', 'Without tariff'],
   inStock: ['Omborda: {0} dona', 'В наличии: {0} шт', 'In stock: {0} pcs'],
   outOfStock: ['Tugagan', 'Нет в наличии', 'Out of stock'],
+  colour: ['Rang', 'Цвет', 'Colour'],
+  variant: ['Variant', 'Вариант', 'Variant'],
   addToCart: ['Savatchaga', 'В корзину', 'Add to cart'],
   inCart: ['Savatchada', 'В корзине', 'In cart'],
   buyNow: ['Hoziroq sotib olish', 'Купить сейчас', 'Buy now'],

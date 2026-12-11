@@ -377,3 +377,15 @@ footer.site .bottom { border-top: 1px solid var(--line); padding: 14px 16px; col
 .hero .slide.has-art.on .art { transform: scale(1); }
 .hero.with-art .dots button { background: rgba(255,255,255,.6); box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
 @media (max-width: 860px) { .hero.with-art { aspect-ratio: 1240 / 340; border-radius: 14px; } }
+
+/* Colour / size variants on the product page */
+.variants { display: flex; flex-direction: column; gap: 8px; }
+.variants-title { font-size: 14px; color: var(--muted, #6b7280); }
+.variants-title b { color: var(--ink); }
+.variants-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.variant { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; border: 2px solid #e5e7eb; background: #fff; font: inherit; font-size: 14px; cursor: pointer; color: var(--ink); }
+.variant:hover:not(:disabled) { border-color: var(--red); }
+.variant.on { border-color: var(--red); font-weight: 700; }
+.variant.sold { color: #9ca3af; text-decoration: line-through; cursor: not-allowed; background: #f9fafb; }
+.variant .dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); }
+.variant.sold .dot { opacity: .4; }

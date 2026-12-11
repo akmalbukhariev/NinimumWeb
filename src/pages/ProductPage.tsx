@@ -8,6 +8,7 @@ import { Qty, Spinner, useToast } from '../components/ui';
 import { dateTime, money, useT } from '../i18n';
 import { categoryName, useCategories } from '../state/catalog';
 import { checkoutDraft, useSession } from '../state/session';
+import { baseName, colourOf, variantsAreColours } from '../components/variants';
 
 export function ProductPage() {
   const { id } = useParams();
@@ -48,6 +49,7 @@ function ProductView({ product }: { product: Product }) {
   const stock = product.stock_quantity ?? 0;
   const out = stock <= 0;
   const hasTariff = !!subscription;
+  const variants = product.variants ?? [];
 
   const buyNow = () => {
     if (!requireLogin()) return;
@@ -73,7 +75,7 @@ function ProductView({ product }: { product: Product }) {
       <div className="crumbs">
         <Link to="/">{t('home')}</Link><span>/</span>
         {category && <><Link to={`/category/${category.categoryId}`}>{categoryName(category, lang)}</Link><span>/</span></>}
-        <span>{product.name}</span>
+        <span>{baseName(product)}</span>
       </div>
       <div className="product">
         <div className="gallery">
@@ -86,7 +88,7 @@ function ProductView({ product }: { product: Product }) {
         </div>
 
         <div className="product-info">
-          <h1>{product.name}</h1>
+          <h1>{baseName(product)}</h1>
           <div className="meta">
             {(product.review_count ?? 0) > 0 && <span><Star /> <b style={{ color: 'var(--ink)' }}>{(product.average_rating ?? 0).toFixed(1)}</b> · {t('reviewsCount', product.review_count ?? 0)}</span>}
             {product.sku && <span>SKU: {product.sku}</span>}
@@ -105,6 +107,23 @@ function ProductView({ product }: { product: Product }) {
             </div>
           ) : (
             <div className="big">{money(price, t)}</div>
+          )}
+          {variants.length > 1 && (
+            <div className="variants">
+              <div className="variants-title">{variantsAreColours(variants) ? t('colour') : t('variant')}: <b>{product.variant_label}</b></div>
+              <div className="variants-list">
+                {variants.map((v) => {
+                  const soldOut = (v.stock_quantity ?? 0) <= 0, on = v.id === product.id, dot = colourOf(v.variant_label);
+                  return (
+                    <button key={v.id} className={`variant${on ? ' on' : ''}${soldOut ? ' sold' : ''}`} disabled={soldOut && !on}
+                      title={soldOut ? `${v.variant_label} — ${t('outOfStock')}` : v.variant_label}
+                      onClick={() => { if (!on) navigate(`/product/${v.id}`, { replace: true }); }}>
+                      {dot && <span className="dot" style={{ background: dot }} />}{v.variant_label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           )}
           <div className={`stock${out ? ' out' : ''}`}>{out ? t('outOfStock') : t('inStock', stock)}</div>
           {!out && <Qty value={qty} max={stock} onChange={setQty} />}

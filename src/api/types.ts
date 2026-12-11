@@ -29,6 +29,19 @@ export interface Product {
   cart_id?: number;
   quantity?: number;
   image_url?: string;
+  /** Colour / size variants: shared group, this one's name, and (product page) all variants of the group. */
+  variant_group_id?: number;
+  variant_label?: string;
+  variants?: Variant[];
+}
+
+export interface Variant {
+  id: number;
+  variant_label?: string;
+  stock_quantity?: number;
+  price?: number;
+  subscription_price?: number;
+  image_url?: string;
 }
 
 export const firstImage = (p: Product) =>
